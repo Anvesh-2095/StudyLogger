@@ -38,11 +38,7 @@ public class TargetService
 
 	public void toggleComplete(User user, Long targetId)
 	{
-		Target target = targetRepository.findById(targetId)
-								.orElseThrow(() -> new IllegalArgumentException("no such target id"));
-
-		if (!target.getUser().getId().equals(user.getId()))
-			throw new IllegalArgumentException("Task must be yours");
+		Target target = findOwned(user, targetId);
 
 		if (target.isCompleted())
 		{
@@ -56,5 +52,17 @@ public class TargetService
 		}
 
 		targetRepository.save(target);
+	}
+
+	// Same message for "doesn't exist" and "not yours", so ids can't be probed
+	private Target findOwned(User user, Long targetId)
+	{
+		Target target = targetRepository.findById(targetId)
+								.orElseThrow(() -> new IllegalArgumentException("Target not found"));
+
+		if (!target.getUser().getId().equals(user.getId()))
+			throw new IllegalArgumentException("Target not found");
+
+		return target;
 	}
 }

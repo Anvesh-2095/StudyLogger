@@ -1,5 +1,6 @@
 package com.example.logger.model;
 
+import com.example.logger.util.AppTime;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -44,6 +45,6 @@ public class StudyLog
 	@PrePersist
 	protected void onCreate()
 	{
-		createdAt = LocalDateTime.now();
+		createdAt = AppTime.now();
 	}
 }

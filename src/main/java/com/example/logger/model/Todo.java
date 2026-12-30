@@ -1,5 +1,6 @@
 package com.example.logger.model;
 
+import com.example.logger.util.AppTime;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -38,6 +39,6 @@ public class Todo
 	@PrePersist
 	protected void onCreate()
 	{
-		this.createdAt = LocalDateTime.now();
+		this.createdAt = AppTime.now();
 	}
 }

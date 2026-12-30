@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Todos')}"></head>
+<body class="min-h-screen bg-slate-50 font-sans antialiased">
+
+<header th:replace="~{fragments/layout :: navbar('todos')}"></header>
+
+<main class="max-w-2xl mx-auto px-4 py-8">
+    <div class="flex items-baseline justify-between mb-4">
+        <h1 class="text-2xl font-semibold text-slate-800">Todos</h1>
+        <!-- Count open items with a collection selection: todos.?[!done] -->
+        <span class="text-sm text-slate-500"
+              th:text="${#lists.size(todos.?[!done])} + ' open'">0 open</span>
+    </div>
+
+    <div th:if="${error}" th:text="${error}"
+         class="mb-4 rounded-lg bg-rose-50 text-rose-700 text-sm px-3 py-2 ring-1 ring-rose-200"></div>
+
+    <!-- Quick-add bar -->
+    <form th:action="@{/todos}" method="post"
+          class="bg-white rounded-2xl ring-1 ring-slate-200 shadow-sm p-2 flex flex-col sm:flex-row gap-2 mb-6">
+        <input name="title" required maxlength="200" placeholder="Add a todo… e.g. Revise OS notes" autofocus
+               class="flex-1 rounded-lg px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500">
+        <input name="dueDate" type="date" title="Due date (optional)"
+               class="rounded-lg border border-slate-200 px-3 py-2 text-slate-600 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+        <button type="submit"
+                class="rounded-lg bg-brand-600 hover:bg-brand-700 text-white font-medium px-5 py-2 transition shadow-md shadow-brand-500/30">
+            Add
+        </button>
+    </form>
+
+    <div th:if="${#lists.isEmpty(todos)}"
+         class="bg-white rounded-2xl ring-1 ring-slate-300 p-10 text-center">
+        <p class="text-slate-600 font-medium">Nothing to do</p>
+        <p class="text-sm text-slate-400 mt-1">Add a small task above.</p>
+    </div>
+
+    <ul class="bg-white rounded-2xl ring-1 ring-slate-200 shadow-sm divide-y divide-slate-100 overflow-hidden"
+        th:unless="${#lists.isEmpty(todos)}">
+        <li th:each="t : ${todos}"
+            th:with="overdue=${!t.done and t.dueDate != null and t.dueDate.isBefore(today)},
+                     dueToday=${!t.done and t.dueDate != null and t.dueDate.isEqual(today)}"
+            class="group flex items-center gap-3 px-4 py-3 hover:bg-slate-50">
+
+            <form th:action="@{/todos/{id}/toggle(id=${t.id})}" method="post">
+                <button type="submit"
+                        th:title="${t.done} ? 'Mark as not done' : 'Mark as done'"
+                        th:classappend="${t.done} ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300 text-transparent hover:border-brand-500'"
+                        class="h-5 w-5 rounded-md border-2 flex items-center justify-center transition">
+                    <svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="3.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                    </svg>
+                </button>
+            </form>
+
+            <span th:text="${t.title}"
+                  th:classappend="${t.done} ? 'line-through text-slate-400' : 'text-slate-800'"
+                  class="flex-1 min-w-0 break-words">Todo</span>
+
+            <span th:if="${overdue}" class="text-xs font-medium rounded-full bg-rose-100 text-rose-700 px-2 py-0.5">Overdue</span>
+            <span th:if="${dueToday}" class="text-xs font-medium rounded-full bg-amber-100 text-amber-700 px-2 py-0.5">Today</span>
+            <span th:if="${t.dueDate != null and !overdue and !dueToday}"
+                  th:text="${#temporals.format(t.dueDate, 'd MMM')}"
+                  class="text-xs text-slate-400">date</span>
+
+            <!-- Delete: confirm() in the browser before the POST is sent -->
+            <form th:action="@{/todos/{id}/delete(id=${t.id})}" method="post"
+                  onsubmit="return confirm('Delete this todo?')">
+                <button type="submit" title="Delete"
+                        class="text-slate-300 hover:text-rose-600 sm:opacity-0 sm:group-hover:opacity-100 transition">
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </form>
+        </li>
+    </ul>
+</main>
+
+</body>
+</html>
