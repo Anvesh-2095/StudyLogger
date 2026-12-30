@@ -26,7 +26,7 @@ public class Target
 	@Column(columnDefinition = "TEXT")
 	private String description;
 
-	@Column(nullable = false)
+	@Column
 	private LocalDate dueDate;
 
 	@Column(nullable = false, columnDefinition = "BOOLEAN DEFAULT FALSE")
