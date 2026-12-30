@@ -23,6 +23,7 @@ public class SecurityConfig
 				// Rules are checked top to bottom; the first match wins
 				.authorizeHttpRequests(auth -> auth
 						.requestMatchers("/login", "/signup", "/css/**", "/js/**", "/error").permitAll()
+						.requestMatchers("/actuator/health").permitAll() // for the uptime pinger
 						.anyRequest().authenticated())
 
 				// GET /login shows OUR page; POST /login is handled by Spring

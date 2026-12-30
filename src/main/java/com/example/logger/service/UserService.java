@@ -50,4 +50,9 @@ public class UserService
 		user.setDisplayName(displayName);
 		return userRepository.save(user);
 	}
+
+	public User getByUsername(String username)
+	{
+		return userRepository.findByUsername(username).orElseThrow(() -> new IllegalArgumentException("No such user: " + username));
+	}
 }

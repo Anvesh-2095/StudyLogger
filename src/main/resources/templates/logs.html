@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Logs')}"></head>
+<body class="min-h-screen bg-slate-50 font-sans antialiased">
+
+<header th:replace="~{fragments/layout :: navbar('logs')}"></header>
+
+<main class="max-w-5xl mx-auto px-4 py-8 grid gap-8 lg:grid-cols-5">
+
+    <!-- Left: add-log form -->
+    <section class="lg:col-span-2">
+        <div class="bg-white rounded-2xl ring-1 ring-slate-200 shadow-sm p-6 lg:sticky lg:top-24">
+            <h2 class="text-lg font-semibold text-slate-800">Log a session</h2>
+            <p class="text-sm text-slate-500 mt-1 mb-5">What did you study?</p>
+
+            <!-- Flash attributes from RedirectAttributes: they survive exactly one redirect -->
+            <div th:if="${success}" th:text="${success}"
+                 class="mb-4 rounded-lg bg-emerald-50 text-emerald-700 text-sm px-3 py-2 ring-1 ring-emerald-200"></div>
+            <div th:if="${error}" th:text="${error}"
+                 class="mb-4 rounded-lg bg-rose-50 text-rose-700 text-sm px-3 py-2 ring-1 ring-rose-200"></div>
+
+            <form th:action="@{/logs}" method="post" class="space-y-4">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="date" class="block text-sm font-medium text-slate-700 mb-1">Date</label>
+                        <!-- type=date sends "yyyy-MM-dd", which @DateTimeFormat(iso = DATE) parses -->
+                        <input id="date" name="date" type="date" th:value="${today}" th:max="${today}"
+                               class="w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent">
+                    </div>
+                    <div>
+                        <label for="subject" class="block text-sm font-medium text-slate-700 mb-1">Subject</label>
+                        <input id="subject" name="subject" required maxlength="100" placeholder="DSA"
+                               class="w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="minutes" class="block text-sm font-medium text-slate-700 mb-1">
+                        Minutes <span class="text-slate-400 font-normal">(optional)</span>
+                    </label>
+                    <input id="minutes" name="minutes" type="number" min="0" max="1440" placeholder="90"
+                           class="w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="count" class="block text-sm font-medium text-slate-700 mb-1">
+                            Count <span class="text-slate-400 font-normal">(opt.)</span>
+                        </label>
+                        <input id="count" name="count" type="number" min="0" placeholder="3"
+                               class="w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent">
+                    </div>
+                    <div>
+                        <label for="unit" class="block text-sm font-medium text-slate-700 mb-1">
+                            Unit <span class="text-slate-400 font-normal">(opt.)</span>
+                        </label>
+                        <input id="unit" name="unit" maxlength="30" placeholder="questions" list="unit-suggestions"
+                               class="w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent">
+                        <datalist id="unit-suggestions">
+                            <option value="questions"><option value="lectures"><option value="pages"><option value="chapters">
+                        </datalist>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="notes" class="block text-sm font-medium text-slate-700 mb-1">
+                        Notes <span class="text-slate-400 font-normal">(optional)</span>
+                    </label>
+                    <textarea id="notes" name="notes" rows="3" placeholder="Sliding window, 2 mediums + 1 hard"
+                              class="w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent"></textarea>
+                </div>
+
+                <button type="submit"
+                        class="w-full rounded-lg bg-brand-600 hover:bg-brand-700 text-white font-medium py-2.5 transition shadow-md shadow-brand-500/30">
+                    Add log
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <!-- Right: last 30 days -->
+    <section class="lg:col-span-3">
+        <div class="flex items-baseline justify-between mb-4">
+            <h2 class="text-lg font-semibold text-slate-800">Last 30 days</h2>
+            <span class="text-sm text-slate-500" th:text="${#lists.size(logs)} + ' entries'">0 entries</span>
+        </div>
+
+        <!-- Empty state -->
+        <div th:if="${#lists.isEmpty(logs)}"
+             class="bg-white rounded-2xl ring-1 ring-dashed ring-slate-300 p-10 text-center">
+            <p class="text-slate-600 font-medium">No logs yet</p>
+            <p class="text-sm text-slate-400 mt-1">Your first session will show up here.</p>
+        </div>
+
+        <ul class="space-y-3">
+            <!-- th:each loops over the "logs" list from the model -->
+            <li th:each="log : ${logs}" class="bg-white rounded-xl ring-1 ring-slate-200 shadow-sm p-4 flex gap-4">
+                <!-- Date badge -->
+                <div class="shrink-0 w-14 text-center rounded-lg bg-brand-50 py-2">
+                    <div class="text-xs font-medium uppercase text-brand-600" th:text="${#temporals.format(log.date, 'MMM')}">Dec</div>
+                    <div class="text-xl font-bold text-brand-700 leading-none mt-0.5" th:text="${#temporals.format(log.date, 'd')}">29</div>
+                </div>
+
+                <div class="min-w-0 flex-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="font-semibold text-slate-800" th:text="${log.subject}">DSA</span>
+                        <span th:if="${log.minutes != null}"
+                              class="text-xs font-medium rounded-full bg-sky-50 text-sky-700 px-2 py-0.5 ring-1 ring-sky-200"
+                              th:text="${log.minutes} + ' min'">90 min</span>
+                        <span th:if="${log.count != null}"
+                              class="text-xs font-medium rounded-full bg-amber-50 text-amber-700 px-2 py-0.5 ring-1 ring-amber-200"
+                              th:text="${log.count} + ' ' + ${log.unit != null ? log.unit : ''}">3 questions</span>
+                        <span class="ml-auto text-xs text-slate-400" th:text="${#temporals.format(log.date, 'EEE')}">Mon</span>
+                    </div>
+                    <p th:if="${log.notes != null}" th:text="${log.notes}"
+                       class="text-sm text-slate-600 mt-1.5 whitespace-pre-line break-words">notes</p>
+                </div>
+            </li>
+        </ul>
+    </section>
+</main>
+
+</body>
+</html>
