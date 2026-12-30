@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Sign up')}"></head>
+<body class="min-h-screen bg-gradient-to-br from-brand-50 via-white to-fuchsia-50 font-sans antialiased flex items-center justify-center px-4 py-10">
+
+<main class="w-full max-w-sm">
+    <div th:replace="~{fragments/layout :: logo}"></div>
+
+    <div class="bg-white/80 backdrop-blur rounded-2xl shadow-xl shadow-slate-200/60 ring-1 ring-slate-200 p-8">
+        <h1 class="text-xl font-semibold text-slate-800">Create your account</h1>
+        <p class="text-sm text-slate-500 mt-1 mb-6">Track your study days and pair up with your partner.</p>
+
+        <!-- "error" comes from model.addAttribute("error", ...) in AuthController -->
+        <div th:if="${error}" th:text="${error}"
+             class="mb-4 rounded-lg bg-rose-50 text-rose-700 text-sm px-3 py-2 ring-1 ring-rose-200"></div>
+
+        <form th:action="@{/signup}" method="post" class="space-y-4">
+            <div>
+                <label for="username" class="block text-sm font-medium text-slate-700 mb-1">Username</label>
+                <!-- th:value refills the field after a failed signup (if the controller adds "username" to the model) -->
+                <input id="username" name="username" required minlength="3" maxlength="32" autocomplete="username"
+                       th:value="${username}"
+                       class="w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent">
+                <p class="text-xs text-slate-400 mt-1">Letters, numbers, dot, dash, underscore.</p>
+            </div>
+            <div>
+                <label for="displayName" class="block text-sm font-medium text-slate-700 mb-1">Display name</label>
+                <input id="displayName" name="displayName" required maxlength="50"
+                       th:value="${displayName}"
+                       class="w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent">
+                <p class="text-xs text-slate-400 mt-1">What your partner will see.</p>
+            </div>
+            <div>
+                <label for="password" class="block text-sm font-medium text-slate-700 mb-1">Password</label>
+                <input id="password" name="password" type="password" required minlength="8" maxlength="64" autocomplete="new-password"
+                       class="w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent">
+                <p class="text-xs text-slate-400 mt-1">8+ chars with upper, lower, digit and a symbol.</p>
+            </div>
+            <button type="submit"
+                    class="w-full rounded-lg bg-brand-600 hover:bg-brand-700 text-white font-medium py-2.5 transition shadow-md shadow-brand-500/30">
+                Create account
+            </button>
+        </form>
+    </div>
+
+    <p class="text-center text-sm text-slate-500 mt-6">
+        Already have an account?
+        <a th:href="@{/login}" class="font-medium text-brand-600 hover:text-brand-700">Log in</a>
+    </p>
+</main>
+
+</body>
+</html>

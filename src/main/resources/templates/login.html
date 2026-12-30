@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Log in')}"></head>
+<body class="min-h-screen bg-gradient-to-br from-brand-50 via-white to-fuchsia-50 font-sans antialiased flex items-center justify-center px-4">
+
+<main class="w-full max-w-sm">
+    <div th:replace="~{fragments/layout :: logo}"></div>
+
+    <div class="bg-white/80 backdrop-blur rounded-2xl shadow-xl shadow-slate-200/60 ring-1 ring-slate-200 p-8">
+        <h1 class="text-xl font-semibold text-slate-800">Welcome back</h1>
+        <p class="text-sm text-slate-500 mt-1 mb-6">Log in to see today's progress.</p>
+
+        <!-- Messages driven by URL params: /login?error, ?registered, ?logout -->
+        <div th:if="${param.error}" class="mb-4 rounded-lg bg-rose-50 text-rose-700 text-sm px-3 py-2 ring-1 ring-rose-200">
+            Wrong username or password.
+        </div>
+        <div th:if="${param.registered}" class="mb-4 rounded-lg bg-emerald-50 text-emerald-700 text-sm px-3 py-2 ring-1 ring-emerald-200">
+            Account created — please log in.
+        </div>
+        <div th:if="${param.logout}" class="mb-4 rounded-lg bg-slate-50 text-slate-600 text-sm px-3 py-2 ring-1 ring-slate-200">
+            You have been logged out.
+        </div>
+
+        <!-- th:action adds the CSRF token; field names must be "username" and "password" -->
+        <form th:action="@{/login}" method="post" class="space-y-4">
+            <div>
+                <label for="username" class="block text-sm font-medium text-slate-700 mb-1">Username</label>
+                <input id="username" name="username" required autofocus autocomplete="username"
+                       class="w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent">
+            </div>
+            <div>
+                <label for="password" class="block text-sm font-medium text-slate-700 mb-1">Password</label>
+                <input id="password" name="password" type="password" required autocomplete="current-password"
+                       class="w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent">
+            </div>
+            <button type="submit"
+                    class="w-full rounded-lg bg-brand-600 hover:bg-brand-700 text-white font-medium py-2.5 transition shadow-md shadow-brand-500/30">
+                Log in
+            </button>
+        </form>
+    </div>
+
+    <p class="text-center text-sm text-slate-500 mt-6">
+        New here?
+        <a th:href="@{/signup}" class="font-medium text-brand-600 hover:text-brand-700">Create an account</a>
+    </p>
+</main>
+
+</body>
+</html>
