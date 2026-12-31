@@ -41,6 +41,9 @@
                 <a th:href="@{/todos}"
                    th:classappend="${active == 'todos'} ? 'bg-brand-50 text-brand-700' : 'text-slate-500 hover:text-slate-800'"
                    class="px-3 py-1.5 rounded-lg">Todos</a>
+                <a th:href="@{/partner}"
+                   th:classappend="${active == 'partner'} ? 'bg-brand-50 text-brand-700' : 'text-slate-500 hover:text-slate-800'"
+                   class="px-3 py-1.5 rounded-lg">Partner</a>
             </nav>
         </div>
         <div class="flex items-center gap-4">

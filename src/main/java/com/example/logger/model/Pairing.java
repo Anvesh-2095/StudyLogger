@@ -24,7 +24,7 @@ public class Pairing
 	@JoinColumn(name = "partner_id", nullable = true)
 	private User partner;
 
-	@Column(unique = true, nullable = false)
+	@Column(unique = true)
 	private String inviteCode;
 
 	@Enumerated(EnumType.STRING)
@@ -41,4 +41,7 @@ public class Pairing
 		if (status == null)
 			status = PairingStatus.PENDING;
 	}
+
+	@Version
+	private Long version;
 }

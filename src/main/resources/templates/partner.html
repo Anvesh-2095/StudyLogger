@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Partner')}"></head>
+<body class="min-h-screen bg-slate-50 font-sans antialiased">
+
+<header th:replace="~{fragments/layout :: navbar('partner')}"></header>
+
+<main class="max-w-5xl mx-auto px-4 py-8">
+
+    <div th:if="${success}" th:text="${success}"
+         class="mb-6 rounded-lg bg-emerald-50 text-emerald-700 text-sm px-3 py-2 ring-1 ring-emerald-200"></div>
+    <div th:if="${error}" th:text="${error}"
+         class="mb-6 rounded-lg bg-rose-50 text-rose-700 text-sm px-3 py-2 ring-1 ring-rose-200"></div>
+
+    <!-- ===================== NOT PAIRED ===================== -->
+    <div th:if="${partner == null}" class="max-w-xl mx-auto space-y-6">
+        <div class="text-center">
+            <div class="mx-auto h-14 w-14 rounded-2xl bg-gradient-to-br from-brand-500 to-fuchsia-500 flex items-center justify-center shadow-lg shadow-brand-500/30 mb-4">
+                <svg class="h-7 w-7 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198v.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772m0 0a3 3 0 00-4.681 2.72 8.986 8.986 0 003.74.477m.94-3.197a5.971 5.971 0 00-.94 3.197M15 6.75a3 3 0 11-6 0 3 3 0 016 0zm6 3a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0zm-13.5 0a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z"/>
+                </svg>
+            </div>
+            <h1 class="text-2xl font-semibold text-slate-800">Pair with your partner</h1>
+            <p class="text-slate-500 mt-1">Share a code, or enter theirs. You'll both see each other's progress.</p>
+        </div>
+
+        <!-- Option 1: your invite code -->
+        <div class="bg-white rounded-2xl ring-1 ring-slate-200 shadow-sm p-6">
+            <h2 class="font-semibold text-slate-800">Invite your partner</h2>
+
+            <!-- Has a PENDING invite: show the code -->
+            <div th:if="${pendingInvite != null}" class="mt-4">
+                <p class="text-sm text-slate-500 mb-3">Send them this code:</p>
+                <div class="flex items-center gap-3">
+                    <code id="invite-code" th:text="${pendingInvite.inviteCode}"
+                          class="flex-1 text-center text-3xl font-bold tracking-[0.35em] text-brand-700 bg-brand-50 rounded-xl py-4 ring-1 ring-brand-100">XXXXXX</code>
+                    <button type="button" id="copy-btn"
+                            onclick="navigator.clipboard.writeText(document.getElementById('invite-code').textContent.trim()).then(() => { this.textContent = 'Copied'; setTimeout(() => this.textContent = 'Copy', 1500); })"
+                            class="rounded-lg ring-1 ring-slate-300 hover:bg-slate-50 text-slate-700 text-sm font-medium px-4 py-2">Copy</button>
+                </div>
+                <!-- unpair() deletes any pairing, so it doubles as "cancel invite" -->
+                <form th:action="@{/partner/unpair}" method="post" class="mt-3 text-right">
+                    <button type="submit" class="text-sm text-slate-400 hover:text-rose-600">Cancel invite</button>
+                </form>
+            </div>
+
+            <!-- No invite yet: generate one. Button disables on submit to avoid double-click duplicates -->
+            <form th:if="${pendingInvite == null}" th:action="@{/partner/invite}" method="post"
+                  onsubmit="this.querySelector('button').disabled = true" class="mt-4">
+                <button type="submit"
+                        class="w-full rounded-lg bg-brand-600 hover:bg-brand-700 disabled:opacity-60 text-white font-medium py-2.5 transition shadow-md shadow-brand-500/30">
+                    Generate invite code
+                </button>
+            </form>
+        </div>
+
+        <div class="flex items-center gap-3 text-xs uppercase tracking-wider text-slate-400">
+            <div class="h-px flex-1 bg-slate-200"></div>or<div class="h-px flex-1 bg-slate-200"></div>
+        </div>
+
+        <!-- Option 2: enter their code -->
+        <div class="bg-white rounded-2xl ring-1 ring-slate-200 shadow-sm p-6">
+            <h2 class="font-semibold text-slate-800">Have a code?</h2>
+            <form th:action="@{/partner/accept}" method="post"
+                  onsubmit="this.querySelector('button').disabled = true" class="mt-4 flex gap-3">
+                <input name="code" required maxlength="6" placeholder="K7P2QX" autocomplete="off"
+                       oninput="this.value = this.value.toUpperCase()"
+                       class="flex-1 min-w-0 rounded-lg border border-slate-300 px-3 py-2 text-center text-lg font-semibold tracking-[0.3em] text-slate-800 uppercase focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent">
+                <button type="submit"
+                        class="rounded-lg bg-slate-800 hover:bg-slate-900 disabled:opacity-60 text-white font-medium px-5 py-2 transition">
+                    Join
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================== PAIRED: partner's read-only view ===================== -->
+    <div th:if="${partner != null}">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+            <div class="flex items-center gap-4">
+                <!-- Initial avatar -->
+                <div class="h-12 w-12 rounded-full bg-gradient-to-br from-fuchsia-500 to-brand-500 flex items-center justify-center text-white text-lg font-bold shadow-md"
+                     th:text="${#strings.toUpperCase(#strings.substring(partner.displayName, 0, 1))}">A</div>
+                <div>
+                    <h1 class="text-2xl font-semibold text-slate-800" th:text="${partner.displayName}">Partner</h1>
+                    <p class="text-sm text-slate-500">@<span th:text="${partner.username}">username</span> · read-only view</p>
+                </div>
+            </div>
+            <form th:action="@{/partner/unpair}" method="post"
+                  onsubmit="return confirm('Unpair? You will both stop seeing each other\'s progress.')">
+                <button type="submit" class="text-sm font-medium text-slate-500 hover:text-rose-600 ring-1 ring-slate-200 hover:ring-rose-200 rounded-lg px-3 py-1.5 bg-white">Unpair</button>
+            </form>
+        </div>
+
+        <!-- Stat tiles -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-8">
+            <div class="bg-white rounded-xl ring-1 ring-slate-200 p-4">
+                <p class="text-xs font-medium text-slate-500">Minutes · 30 days</p>
+                <!-- Projection logs.![...] maps each log to its minutes; ?: treats null as 0 -->
+                <p class="text-2xl font-bold text-slate-800 mt-1"
+                   th:text="${#lists.isEmpty(logs)} ? 0 : ${#aggregates.sum(logs.![minutes ?: 0])}">0</p>
+            </div>
+            <div class="bg-white rounded-xl ring-1 ring-slate-200 p-4">
+                <p class="text-xs font-medium text-slate-500">Sessions · 30 days</p>
+                <p class="text-2xl font-bold text-slate-800 mt-1" th:text="${#lists.size(logs)}">0</p>
+            </div>
+            <div class="bg-white rounded-xl ring-1 ring-slate-200 p-4">
+                <p class="text-xs font-medium text-slate-500">Open targets</p>
+                <p class="text-2xl font-bold text-slate-800 mt-1" th:text="${#lists.size(targets.?[!completed])}">0</p>
+            </div>
+            <div class="bg-white rounded-xl ring-1 ring-slate-200 p-4">
+                <p class="text-xs font-medium text-slate-500">Open todos</p>
+                <p class="text-2xl font-bold text-slate-800 mt-1" th:text="${#lists.size(todos.?[!done])}">0</p>
+            </div>
+        </div>
+
+        <div class="grid gap-8 lg:grid-cols-5">
+            <!-- Logs -->
+            <section class="lg:col-span-3">
+                <h2 class="text-lg font-semibold text-slate-800 mb-4">Recent logs</h2>
+                <p th:if="${#lists.isEmpty(logs)}" class="text-sm text-slate-400 bg-white rounded-xl ring-1 ring-slate-200 p-6 text-center">No logs in the last 30 days.</p>
+                <ul class="space-y-3">
+                    <li th:each="log : ${logs}" class="bg-white rounded-xl ring-1 ring-slate-200 shadow-sm p-4 flex gap-4">
+                        <div class="shrink-0 w-14 text-center rounded-lg bg-fuchsia-50 py-2">
+                            <div class="text-xs font-medium uppercase text-fuchsia-600" th:text="${#temporals.format(log.date, 'MMM')}">Dec</div>
+                            <div class="text-xl font-bold text-fuchsia-700 leading-none mt-0.5" th:text="${#temporals.format(log.date, 'd')}">29</div>
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="font-semibold text-slate-800" th:text="${log.subject}">DSA</span>
+                                <span th:if="${log.minutes != null}" th:text="${log.minutes} + ' min'"
+                                      class="text-xs font-medium rounded-full bg-sky-50 text-sky-700 px-2 py-0.5 ring-1 ring-sky-200">90 min</span>
+                                <span th:if="${log.count != null}" th:text="${log.count} + ' ' + ${log.unit != null ? log.unit : ''}"
+                                      class="text-xs font-medium rounded-full bg-amber-50 text-amber-700 px-2 py-0.5 ring-1 ring-amber-200">3 questions</span>
+                            </div>
+                            <p th:if="${log.notes != null}" th:text="${log.notes}" class="text-sm text-slate-600 mt-1.5 whitespace-pre-line break-words"></p>
+                        </div>
+                    </li>
+                </ul>
+            </section>
+
+            <!-- Targets + todos -->
+            <aside class="lg:col-span-2 space-y-8">
+                <section>
+                    <h2 class="text-lg font-semibold text-slate-800 mb-4">Targets</h2>
+                    <p th:if="${#lists.isEmpty(targets)}" class="text-sm text-slate-400 bg-white rounded-xl ring-1 ring-slate-200 p-6 text-center">No targets yet.</p>
+                    <ul class="bg-white rounded-xl ring-1 ring-slate-200 shadow-sm divide-y divide-slate-100" th:unless="${#lists.isEmpty(targets)}">
+                        <li th:each="t : ${targets}"
+                            th:with="overdue=${!t.completed and t.dueDate != null and t.dueDate.isBefore(today)}"
+                            class="px-4 py-3 flex items-center gap-3">
+                            <span th:classappend="${t.completed} ? 'bg-emerald-500' : (${overdue} ? 'bg-rose-500' : 'bg-slate-300')"
+                                  class="h-2.5 w-2.5 rounded-full shrink-0"></span>
+                            <span th:text="${t.title}" th:classappend="${t.completed} ? 'line-through text-slate-400' : 'text-slate-700'"
+                                  class="flex-1 min-w-0 text-sm break-words">Target</span>
+                            <span th:if="${t.dueDate != null}" th:text="${#temporals.format(t.dueDate, 'd MMM')}"
+                                  th:classappend="${overdue} ? 'text-rose-600 font-medium' : 'text-slate-400'" class="text-xs">date</span>
+                        </li>
+                    </ul>
+                </section>
+
+                <section>
+                    <h2 class="text-lg font-semibold text-slate-800 mb-4">Todos</h2>
+                    <p th:if="${#lists.isEmpty(todos)}" class="text-sm text-slate-400 bg-white rounded-xl ring-1 ring-slate-200 p-6 text-center">No todos.</p>
+                    <ul class="bg-white rounded-xl ring-1 ring-slate-200 shadow-sm divide-y divide-slate-100" th:unless="${#lists.isEmpty(todos)}">
+                        <li th:each="t : ${todos}" class="px-4 py-3 flex items-center gap-3">
+                            <span th:classappend="${t.done} ? 'bg-emerald-500 border-emerald-500' : 'border-slate-300'"
+                                  class="h-4 w-4 rounded border-2 shrink-0"></span>
+                            <span th:text="${t.title}" th:classappend="${t.done} ? 'line-through text-slate-400' : 'text-slate-700'"
+                                  class="text-sm break-words">Todo</span>
+                        </li>
+                    </ul>
+                </section>
+            </aside>
+        </div>
+    </div>
+</main>
+
+</body>
+</html>
