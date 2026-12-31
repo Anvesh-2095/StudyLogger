@@ -11,6 +11,10 @@ import java.time.LocalDateTime;
 
 @Entity
 @Getter @Setter @NoArgsConstructor
+@Table(indexes = {
+		// Serves "all targets of this user" (target list, partner view, streak)
+		@Index(name = "idx_target_user", columnList = "user_id")
+})
 public class Target
 {
 	@Id

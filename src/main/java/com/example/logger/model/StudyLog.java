@@ -11,6 +11,10 @@ import java.time.LocalDateTime;
 
 @Entity
 @Getter @Setter @NoArgsConstructor
+@Table(indexes = {
+		// Serves findByUserAndDateBetween... and the streak's distinct-dates query
+		@Index(name = "idx_study_log_user_date", columnList = "user_id, date")
+})
 public class StudyLog
 {
 	@Id

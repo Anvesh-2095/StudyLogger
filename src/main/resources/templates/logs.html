@@ -94,7 +94,7 @@
 
         <ul class="space-y-3">
             <!-- th:each loops over the "logs" list from the model -->
-            <li th:each="log : ${logs}" class="bg-white rounded-xl ring-1 ring-slate-200 shadow-sm p-4 flex gap-4">
+            <li th:each="log : ${logs}" class="group bg-white rounded-xl ring-1 ring-slate-200 shadow-sm p-4 flex gap-4">
                 <!-- Date badge -->
                 <div class="shrink-0 w-14 text-center rounded-lg bg-brand-50 py-2">
                     <div class="text-xs font-medium uppercase text-brand-600" th:text="${#temporals.format(log.date, 'MMM')}">Dec</div>
@@ -111,6 +111,23 @@
                               class="text-xs font-medium rounded-full bg-amber-50 text-amber-700 px-2 py-0.5 ring-1 ring-amber-200"
                               th:text="${log.count} + ' ' + ${log.unit != null ? log.unit : ''}">3 questions</span>
                         <span class="ml-auto text-xs text-slate-400" th:text="${#temporals.format(log.date, 'EEE')}">Mon</span>
+                        <!-- Edit = plain link to the form (GET is fine, it only shows data) -->
+                        <a th:href="@{/logs/{id}/edit(id=${log.id})}" title="Edit"
+                           class="text-slate-300 hover:text-brand-600 sm:opacity-0 sm:group-hover:opacity-100 transition">
+                            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487z"/>
+                            </svg>
+                        </a>
+                        <!-- Delete = POST form (CSRF-protected), with a browser confirm first -->
+                        <form th:action="@{/logs/{id}/delete(id=${log.id})}" method="post"
+                              onsubmit="return confirm('Delete this log?')">
+                            <button type="submit" title="Delete"
+                                    class="text-slate-300 hover:text-rose-600 sm:opacity-0 sm:group-hover:opacity-100 transition">
+                                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                                </svg>
+                            </button>
+                        </form>
                     </div>
                     <p th:if="${log.notes != null}" th:text="${log.notes}"
                        class="text-sm text-slate-600 mt-1.5 whitespace-pre-line break-words">notes</p>

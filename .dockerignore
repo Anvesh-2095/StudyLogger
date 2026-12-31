@@ -1,0 +1,7 @@
+# Keep secrets and build junk out of the Docker image
+.env
+.git
+target
+.idea
+*.iml
+HELP.md

@@ -10,6 +10,7 @@ import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
@@ -61,5 +62,67 @@ public class StudyLogController
 		}
 		// Post/Redirect/Get: refreshing the page repeats this GET, not the POST
 		return "redirect:/logs";
+	}
+
+	@PostMapping("/logs/{id}/delete")
+	public String deleteLog(Principal principal, @PathVariable Long id, RedirectAttributes redirectAttributes)
+	{
+		User user = userService.getByUsername(principal.getName());
+		try
+		{
+			studyLogService.deleteLog(user, id);
+			redirectAttributes.addFlashAttribute("success", "Log deleted");
+		}
+		catch (IllegalArgumentException e)
+		{
+			redirectAttributes.addFlashAttribute("error", e.getMessage());
+		}
+		return "redirect:/logs";
+	}
+
+	@GetMapping("/logs/{id}/edit")
+	public String editPage(Principal principal, @PathVariable Long id, Model model, RedirectAttributes redirectAttributes)
+	{
+		User user = userService.getByUsername(principal.getName());
+		try
+		{
+			model.addAttribute("log", studyLogService.getOwnedLog(user, id));
+			model.addAttribute("today", AppTime.today());
+			return "log-edit";
+		}
+		catch (IllegalArgumentException e)
+		{
+			// Not yours / doesn't exist: back to the list with a message instead of a 500 page
+			redirectAttributes.addFlashAttribute("error", e.getMessage());
+			return "redirect:/logs";
+		}
+	}
+
+	@PostMapping("/logs/{id}/edit")
+	public String editLog(
+			Principal principal,
+			@PathVariable Long id,
+			@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
+			@RequestParam String subject,
+			@RequestParam(required = false) Integer minutes,
+			@RequestParam(required = false) Integer count,
+			@RequestParam(required = false) String unit,
+			@RequestParam(required = false) String notes,
+			RedirectAttributes redirectAttributes
+			)
+	{
+		User user = userService.getByUsername(principal.getName());
+		try
+		{
+			studyLogService.updateLog(user, id, date, subject, minutes, count, unit, notes);
+			redirectAttributes.addFlashAttribute("success", "Log updated");
+			return "redirect:/logs";
+		}
+		catch (IllegalArgumentException e)
+		{
+			// Stay on the edit page so the user can fix the problem
+			redirectAttributes.addFlashAttribute("error", e.getMessage());
+			return "redirect:/logs/" + id + "/edit";
+		}
 	}
 }

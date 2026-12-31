@@ -10,6 +10,12 @@ import java.time.LocalDateTime;
 
 @Entity
 @Getter @Setter @NoArgsConstructor
+@Table(indexes = {
+		// Two separate indexes: findByUser uses "requester = ? OR partner = ?",
+		// and Postgres can combine single-column indexes for an OR
+		@Index(name = "idx_pairing_requester", columnList = "requester_id"),
+		@Index(name = "idx_pairing_partner", columnList = "partner_id")
+})
 public class Pairing
 {
 	@Id

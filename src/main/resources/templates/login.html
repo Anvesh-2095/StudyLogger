@@ -33,6 +33,12 @@
                 <input id="password" name="password" type="password" required autocomplete="current-password"
                        class="w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent">
             </div>
+            <!-- name must match rememberMeParameter("remember-me") in SecurityConfig -->
+            <label class="flex items-center gap-2 text-sm text-slate-600 select-none">
+                <input type="checkbox" name="remember-me" checked
+                       class="h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500">
+                Keep me logged in for 30 days
+            </label>
             <button type="submit"
                     class="w-full rounded-lg bg-brand-600 hover:bg-brand-700 text-white font-medium py-2.5 transition shadow-md shadow-brand-500/30">
                 Log in

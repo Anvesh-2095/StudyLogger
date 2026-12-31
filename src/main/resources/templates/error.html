@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<!-- Spring Boot renders this for any unhandled error; model has: status, error, path, timestamp -->
+<head th:replace="~{fragments/layout :: head('Oops')}"></head>
+<body class="min-h-screen bg-gradient-to-br from-brand-50 via-white to-fuchsia-50 font-sans antialiased flex items-center justify-center px-4">
+
+<main class="w-full max-w-md text-center">
+    <div th:replace="~{fragments/layout :: logo}"></div>
+
+    <div class="bg-white/80 backdrop-blur rounded-2xl shadow-xl shadow-slate-200/60 ring-1 ring-slate-200 p-8">
+        <p class="text-6xl font-bold tracking-tight bg-gradient-to-br from-brand-500 to-fuchsia-500 bg-clip-text text-transparent"
+           th:text="${status}">500</p>
+
+        <!-- th:switch picks a friendly message per status; never show stack traces to users -->
+        <div th:switch="${status}" class="mt-4">
+            <th:block th:case="404">
+                <h1 class="text-xl font-semibold text-slate-800">Page not found</h1>
+                <p class="text-slate-500 mt-2">This page doesn't exist, or it isn't yours to see.</p>
+            </th:block>
+            <th:block th:case="403">
+                <h1 class="text-xl font-semibold text-slate-800">Not allowed</h1>
+                <p class="text-slate-500 mt-2">Your session may have expired. Try logging in again.</p>
+            </th:block>
+            <th:block th:case="*">
+                <h1 class="text-xl font-semibold text-slate-800">Something went wrong</h1>
+                <p class="text-slate-500 mt-2">That's on us, not you. Try again in a moment.</p>
+            </th:block>
+        </div>
+
+        <div class="mt-8 flex gap-3 justify-center">
+            <a th:href="@{/dashboard}"
+               class="rounded-lg bg-brand-600 hover:bg-brand-700 text-white font-medium px-5 py-2.5 shadow-md shadow-brand-500/30 transition">
+                Go to dashboard
+            </a>
+            <button type="button" onclick="history.back()"
+                    class="rounded-lg ring-1 ring-slate-300 hover:bg-slate-50 text-slate-700 font-medium px-5 py-2.5">
+                Go back
+            </button>
+        </div>
+    </div>
+
+    <p class="text-xs text-slate-400 mt-6" th:if="${path}" th:text="${path}">/some/path</p>
+</main>
+
+</body>
+</html>

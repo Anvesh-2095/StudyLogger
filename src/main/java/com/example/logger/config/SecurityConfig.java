@@ -1,5 +1,6 @@
 package com.example.logger.config;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -10,6 +11,10 @@ import org.springframework.security.web.SecurityFilterChain;
 @Configuration
 public class SecurityConfig
 {
+	// Secret used to sign remember-me cookies; comes from .env locally, Render env vars in production
+	@Value("${REMEMBER_ME_KEY}")
+	private String rememberMeKey;
+
 	@Bean
 	public PasswordEncoder passwordEncoder()
 	{
@@ -38,7 +43,13 @@ public class SecurityConfig
 				.logout(logout -> logout
 						.logoutUrl("/logout")
 						.logoutSuccessUrl("/login?logout")
-						.permitAll());
+						.permitAll())
+
+				// Signed cookie that logs you back in after the server restarts (sessions live in memory)
+				.rememberMe(remember -> remember
+						.key(rememberMeKey)
+						.tokenValiditySeconds(30 * 24 * 60 * 60)   // 30 days
+						.rememberMeParameter("remember-me"));     // checkbox name in login.html
 
 		return http.build();
 	}

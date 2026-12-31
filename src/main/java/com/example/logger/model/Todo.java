@@ -11,6 +11,10 @@ import java.time.LocalDateTime;
 
 @Entity
 @Getter @Setter @NoArgsConstructor
+@Table(indexes = {
+		// Serves "all todos of this user" (todo list, partner view, streak)
+		@Index(name = "idx_todo_user", columnList = "user_id")
+})
 public class Todo
 {
 	@Id
